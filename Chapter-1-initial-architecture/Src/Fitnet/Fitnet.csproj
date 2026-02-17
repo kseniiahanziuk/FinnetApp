@@ -32,6 +32,19 @@
       <Content Include="..\..\Docs\Contracts\Api\Contracts.http">
         <Link>Contracts.http</Link>
       </Content>
+      <Content Remove="Offers\**" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Compile Remove="Offers\**" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <EmbeddedResource Remove="Offers\**" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <None Remove="Offers\**" />
     </ItemGroup>
   
 </Project>

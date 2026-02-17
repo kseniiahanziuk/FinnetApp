@@ -1,0 +1,93 @@
+== Public entry point
+
+The Offers module exposes a single module registration class as its public API:
+
+**OffersModule** (Infrastructure layer)
+
+[source,csharp]
+----
+public static class OffersModule
+{
+    public static IServiceCollection AddOffers(
+        this IServiceCollection services, 
+        IConfiguration configuration);
+    
+    public static IApplicationBuilder UseOffers(
+        this IApplicationBuilder applicationBuilder);
+}
+----
+
+Other parts of the system register the module using `OffersModule.AddOffers()` and don't interact with internal classes directly.
+
+== What would be the API of this module?
+
+If extracted as a microservice, the Offers module would expose:
+
+=== REST Endpoints
+
+* `GET /api/offers/customer/{customerId}` - Get all active offers for a customer
+* `GET /api/offers/{offerId}` - Get specific offer details
+* `POST /api/offers` - Manually create an offer (admin only)
+
+== What data would it own?
+
+The Offers microservice would own:
+
+**Database**: Dedicated PostgreSQL database (or schema)
+
+**Tables**:
+- `offers` table with columns: Id, CustomerId, PreparedAt, Discount, OfferedFromDate, OfferedFromTo
+
+**Access**: Only the Offers service can read/write this data. No other service has direct database access.
+
+== How would other modules talk to it?
+
+=== Asynchronous messaging (Primary)
+
+**Message Broker**: RabbitMQ, Kafka, or Azure Service Bus
+
+**Inbound**:
+- Consumes `PassExpiredEvent` from Passes service
+- When a pass expires, Offers automatically creates a new promotional offer
+
+**Outbound**:
+- Publishes `OfferPreparedEvent` after creating an offer
+- Other services (Notifications, Analytics) can subscribe to this event
+
+=== Communication flow
+
+[source]
+----
+Passes Service 
+  → [PassExpiredEvent] 
+    → Message Broker 
+      → Offers Service (creates offer)
+        → [OfferPreparedEvent] 
+          → Message Broker 
+            → Notifications Service
+----
+
+=== Current implementation
+
+Currently uses in-memory event bus (MediatR) for event handling:
+- `PassExpiredEventHandler` consumes `PassExpiredEvent`
+- `PrepareOfferHandler` creates the offer and publishes `OfferPreparedEvent`
+
+=== Future microservice communication
+
+Replace in-memory event bus with message broker:
+- No synchronous HTTP calls to other services
+- All integration is event-driven
+- Ensures high availability and independent scaling
+
+== Extraction readiness
+
+The module is already prepared for extraction:
+
+* Clean Architecture structure in place
+* No circular dependencies
+* Self-contained event contracts
+* Clear domain boundaries
+* Single registration point (`OffersModule`)
+
+**Next steps**: Add message broker adapter, deploy independently, migrate to separate database.

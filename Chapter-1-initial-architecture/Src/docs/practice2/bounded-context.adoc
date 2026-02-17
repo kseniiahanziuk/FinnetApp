@@ -1,0 +1,63 @@
+**Offers Module**
+
+== Responsibilities
+
+The Offers module is responsible for:
+
+* Preparing promotional offers for customers when their gym passes expire
+* Storing offer details including discount rates and validity periods
+* Managing the lifecycle of offers (creation, storage)
+* Publishing events when new offers are prepared
+
+The module reacts to pass expiration events and automatically generates standard pass extension offers with predefined discount rates.
+
+== What is it NOT responsible for
+
+The Offers module does NOT:
+
+* Manage gym passes or their expiration logic
+* Handle contract signing or preparation
+* Process payments or apply discounts to transactions
+* Send notifications to customers about offers
+* Generate reports on offer usage or conversion rates
+* Manage customer data (only references customer IDs)
+
+== Data ownership
+
+The Offers module owns:
+
+* **Offer Entity** with the following attributes:
+  - Offer ID (unique identifier)
+  - Customer ID (reference)
+  - Prepared At (timestamp)
+  - Discount (decimal percentage)
+  - Offered From Date (validity start)
+  - Offered To Date (validity end)
+
+* **Database Schema**: `Offers` schema with `Offers` table
+
+== Integration points
+
+**Inbound:**
+* Consumes `PassExpiredEvent` from the Passes module
+* This is the trigger for creating new offers
+
+**Outbound:**
+* Publishes `OfferPrepareEvent` when an offer is created
+* Other modules can react to this event if needed
+
+== Business rules
+
+* Standard discount rate: 10% (0.1)
+* Offer validity: 1 year from preparation date
+* Automatic offer generation upon pass expiration
+* One offer per pass expiration event
+
+== Current dependencies
+
+* **Technical Dependencies:**
+  - In-memory event bus (MediatR)
+  - PostgreSQL database via Entity Framework Core
+  - Passes module (event only - `PassExpiredEvent`)
+
+* **Coupling Level:** Loose coupling via asynchronous messaging

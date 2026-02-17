@@ -1,0 +1,13 @@
+﻿namespace EvolutionaryArchitecture.Fitnet.Modules.Offers.Application.Prepare;
+
+using Events;
+
+public sealed record OfferPreparedEvent(
+    Guid Id,
+    Guid OfferId,
+    Guid CustomerId,
+    DateTimeOffset OccurredDateTime) : IIntegrationEvent
+{
+    internal static OfferPreparedEvent Create(Guid offerId, Guid customerId, DateTimeOffset occurredAt) =>
+        new(Guid.NewGuid(), offerId, customerId, occurredAt);
+}
