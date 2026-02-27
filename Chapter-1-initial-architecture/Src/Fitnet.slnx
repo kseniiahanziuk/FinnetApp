@@ -4,4 +4,7 @@
   <Project Path="Fitnet.IntegrationTests\Fitnet.IntegrationTests.csproj" Type="C#" />
   <Project Path="Fitnet.UnitTests\Fitnet.UnitTests.csproj" Type="C#" />
   <Project Path="Fitnet\Fitnet.csproj" Type="C#" />
+  <Project Path="Modules\Offers\Offers.Application\Offers.Application.csproj" Type="Classic C#" />
+  <Project Path="Modules\Offers\Offers.Domain\Offers.Domain.csproj" Type="Classic C#" />
+  <Project Path="Modules\Offers\Offers.Infrastructure\Offers.Infrastructure.csproj" Type="Classic C#" />
 </Solution>
